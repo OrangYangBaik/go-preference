@@ -6,6 +6,7 @@ import (
 	"go-preference/dtos"
 	"go-preference/models"
 	"go-preference/repositories"
+	"strings"
 )
 
 type PreferenceService interface {
@@ -43,6 +44,12 @@ func (s *preferenceService) GetUserPreferences(googleId string) (dtos.UserPrefer
 
 func (s *preferenceService) UpdateUserPreferences(googleId string, preferences models.UserPreference) error {
 	preferences.GoogleID = googleId
+
+	criteria := preferences.FilterCriteria
+	cleaned := strings.ReplaceAll(criteria, "\r\n", "\n")
+	cleaned = strings.ReplaceAll(cleaned, "\n", ". ")
+
+	preferences.FilterCriteria = strings.TrimSpace(cleaned)
 	return s.repository.UpdateUserPreferences(preferences)
 }
 
