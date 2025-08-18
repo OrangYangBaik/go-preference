@@ -6,6 +6,7 @@ import (
 	"go-preference/dtos"
 	"go-preference/models"
 	"go-preference/repositories"
+	"regexp"
 	"strings"
 )
 
@@ -47,7 +48,16 @@ func (s *preferenceService) UpdateUserPreferences(googleId string, preferences m
 
 	criteria := preferences.FilterCriteria
 	cleaned := strings.ReplaceAll(criteria, "\r\n", "\n")
+
+	reDash := regexp.MustCompile(`(?m)^\s*-\s*`)
+	cleaned = reDash.ReplaceAllString(cleaned, "")
+
 	cleaned = strings.ReplaceAll(cleaned, "\n", ". ")
+
+	reSpaces := regexp.MustCompile(`\s+`)
+	cleaned = reSpaces.ReplaceAllString(cleaned, " ")
+
+	cleaned = strings.TrimSpace(cleaned)
 
 	preferences.FilterCriteria = strings.TrimSpace(cleaned)
 	return s.repository.UpdateUserPreferences(preferences)
